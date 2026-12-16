@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  merge_group: # fired by the merge queue; without it, queued PRs wait until they time out
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test # the ruleset on main requires a check with this exact name
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Show what is being tested
+        run: |
+          echo "event=$GITHUB_EVENT_NAME ref=$GITHUB_REF"
+          git log --oneline -10
+      - name: Slow down queue builds so PRs can be stacked behind each other
+        if: github.event_name == 'merge_group'
+        run: sleep 60
+      - run: npm test
