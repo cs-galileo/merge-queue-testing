@@ -1,1 +1,1 @@
-export const GREETING = "hello";
+export const GREETING = "hey";
